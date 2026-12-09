@@ -38,7 +38,7 @@ with sync_playwright() as p:
     pg.click('[data-act=fb][data-id="1"]'); check(pg.locator('#player').count()==0,'feedback closes player')
     pg.click('.tabs [data-id=progress]'); check('1' in pg.inner_text('.stat'),'streak 1')
     pg.screenshot(path=SH+'s7-progress.png',full_page=True)
-    pg.click('.tabs [data-id=help]'); pg.fill('#tk-msg','Payment failed'); pg.click('[data-act=ticket]'); check('ticket T' in pg.inner_text('#app'),'support ticket')
+    pg.click('.tabs [data-id=help]'); pg.fill('#tk-msg','Payment failed'); pg.click('[data-act=ticket]'); t=pg.inner_text('#app'); check('ticket T' in t,'support ticket'); (print('DEBUG',repr(t[t.find('Contact support'):t.find('Contact support')+400])) if 'ticket T' not in t else None)
     pg.screenshot(path=SH+'s8-help.png',full_page=True)
     pg.reload(); check('Vandana' in pg.inner_text('h1') or 'Help' in pg.inner_text('h1'),'state persists after reload')
     # dark mode

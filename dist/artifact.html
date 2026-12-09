@@ -629,10 +629,11 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
   }
 
   /* ---------- draw ---------- */
+  var drawn = null;
   function draw() {
     var app = $('#app');
-    if (!S.profile || ob) { if (!ob) startOb(); app.innerHTML = obView(); window.scrollTo(0, 0); return; }
-    var r = route(), v = { today: todayView, progress: progressView, plans: plansView, help: helpView }[r]();
+    if (!S.profile || ob) { if (!ob) startOb(); drawn = 'ob'; app.innerHTML = obView(); window.scrollTo(0, 0); return; }
+    var r = route(); drawn = r; var v = { today: todayView, progress: progressView, plans: plansView, help: helpView }[r]();
     var tabs = [['today', 'Today'], ['progress', 'Progress'], ['plans', 'Plans'], ['help', 'Help']];
     app.innerHTML = v + '<nav class="tabs" aria-label="Main"><div>' + tabs.map(function (t) { return '<button data-act="go" data-id="' + t[0] + '"' + (t[0] === r ? ' aria-current="page"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div></nav>';
   }
@@ -680,7 +681,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
       case 'wipe': if (!ui.wipe) { ui.wipe = true; return draw(); } if (CLOUD && Cloud.user) Cloud.remove(); try { localStorage.removeItem(KEY); } catch (x) {} S = {}; mem = null; ui = {}; shortMode = false; ob = null; location.hash = ''; return draw();
     }
   });
-  window.addEventListener('hashchange', function () { if (!pl) draw(); });
+  window.addEventListener('hashchange', function () { if (!pl && route() !== drawn) draw(); });
 
   draw();
 })();
