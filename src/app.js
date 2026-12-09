@@ -65,7 +65,7 @@
         '<label for="f-name">Your name</label><input id="f-name" data-f="name" type="text" autocomplete="given-name" value="' + esc(ob.name) + '"></div>' +
         '<div class="card"><label class="check"><input type="checkbox" data-f="c1"' + (ob.c1 ? ' checked' : '') + '><span>I agree to the Terms and Privacy Policy.</span></label>' +
         '<label class="check"><input type="checkbox" data-f="c2"' + (ob.c2 ? ' checked' : '') + '><span>I consent to this app using my health details (age, weight, conditions) only to personalise my routine.</span></label>' +
-        '<label class="check"><input type="checkbox" data-f="c3"' + (ob.c3 ? ' checked' : '') + '><span>I understand this app is not medical advice and does not treat or cure any condition.</span></label></div>';
+        '<label class="check"><input type="checkbox" data-f="c3"' + (ob.c3 ? ' checked' : '') + '><span>I understand this app is not medical advice and does not treat or cure any condition. I practise at my own risk, and the app is not responsible for any injury or harm.</span></label></div>';
     } else if (ob.step === 1) {
       h += '<h2>About you</h2><div class="card"><label for="f-gender" style="margin-top:0">Gender</label><select id="f-gender" data-f="gender" data-rerender="1">' +
         [['female', 'Female'], ['male', 'Male'], ['other', 'Other / prefer not to say']].map(function (o) { return '<option value="' + o[0] + '"' + (ob.gender === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
