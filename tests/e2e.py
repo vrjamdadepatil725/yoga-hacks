@@ -8,6 +8,7 @@ def check(c,m):
 with sync_playwright() as p:
     b=p.chromium.launch()
     ctx=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,color_scheme='light')
+    ctx.route('**/config.js',lambda r: r.fulfill(content_type='text/javascript',body='window.APP_CONFIG={firebase:null,supportEmail:"support@example.com"}'))
     pg=ctx.new_page(); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None); pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.goto('http://localhost:8099/?speed=200')
     check(pg.locator('h1').inner_text().startswith('Yoga that fits'),'onboarding shows')
@@ -42,7 +43,7 @@ with sync_playwright() as p:
     pg.screenshot(path=SH+'s8-help.png',full_page=True)
     pg.reload(); check('Vandana' in pg.inner_text('h1') or 'Help' in pg.inner_text('h1'),'state persists after reload')
     # dark mode
-    pg2=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,color_scheme='dark').new_page()
+    d2=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,color_scheme='dark'); d2.route('**/config.js',lambda r: r.fulfill(content_type='text/javascript',body='window.APP_CONFIG={firebase:null}')); pg2=d2.new_page()
     pg2.goto('http://localhost:8099/'); pg2.screenshot(path=SH+'s9-dark.png')
     # free tier limit & delete
     pg.click('.tabs [data-id=help]'); pg.click('[data-act=wipe]'); pg.click('[data-act=wipe]'); check('Yoga that fits' in pg.inner_text('h1'),'delete resets to onboarding')
