@@ -1,6 +1,8 @@
 (function () {
   'use strict';
   var E = window.Engine;
+  var CFG = window.APP_CONFIG || {};
+  var CLOUD = !!(window.Cloud && Cloud.enabled);
   var KEY = 'dailyasana.v1';
   var SPEED = 1;
   try { SPEED = Math.max(1, Number(new URLSearchParams(location.search).get('speed')) || 1); } catch (e) {}
@@ -15,6 +17,7 @@
   function save() {
     mem = S;
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+    if (window.Cloud && Cloud.user) Cloud.push(S);
   }
 
   /* ---------- helpers ---------- */
@@ -57,8 +60,8 @@
     h += '<div class="bar" style="margin:14px 0"><i style="width:' + ((ob.step + 1) / 3 * 100) + '%"></i></div>';
     if (ob.step === 0) {
       h += '<h1>Yoga that fits your body</h1><p class="mut">A daily routine adjusted to your health conditions and level.</p>' +
-        '<div class="card"><label for="f-email" style="margin-top:0">Gmail (demo sign-in)</label><input id="f-email" data-f="email" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com" value="' + esc(ob.email) + '">' +
-        '<p class="sm mut" style="margin-top:6px">Demo only: the address is stored on this device and is not verified. Real Google sign-in comes with the full app.</p>' +
+        '<div class="card">' + (CLOUD ? '<button class="pri block" data-act="gsign">Continue with Google</button>' + (ob.email ? '<p class="sm" style="margin:8px 0 0">Signed in as ' + esc(ob.email) + '</p>' : '') + '<p class="sm mut" style="margin:6px 0 0">Your progress is saved to your account.</p>' : '<label for="f-email" style="margin-top:0">Gmail (demo sign-in)</label><input id="f-email" data-f="email" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com" value="' + esc(ob.email) + '">' +
+        '<p class="sm mut" style="margin-top:6px">Demo only: the address is stored on this device and is not verified.</p>') +
         '<label for="f-name">Your name</label><input id="f-name" data-f="name" type="text" autocomplete="given-name" value="' + esc(ob.name) + '"></div>' +
         '<div class="card"><label class="check"><input type="checkbox" data-f="c1"' + (ob.c1 ? ' checked' : '') + '><span>I agree to the Terms and Privacy Policy.</span></label>' +
         '<label class="check"><input type="checkbox" data-f="c2"' + (ob.c2 ? ' checked' : '') + '><span>I consent to this app using my health details (age, weight, conditions) only to personalise my routine.</span></label>' +
@@ -267,12 +270,13 @@
     var out = '<h1>Help</h1><div class="card">' + faq.map(function (f) { return '<details><summary>' + f[0] + '</summary><p class="mut" style="margin:6px 0 0">' + f[1] + '</p></details>'; }).join('') + '</div>';
     out += '<div class="card"><h3>Contact support</h3><label for="tk-topic">Topic</label><select id="tk-topic"><option>Payment problem</option><option>Routine question</option><option>Feedback</option><option>Other</option></select>' +
       '<label for="tk-msg">Message</label><textarea id="tk-msg" rows="3"></textarea><div class="row" style="margin-top:10px"><button class="pri" data-act="ticket">Send</button></div>' +
-      '<p class="sm mut" style="margin-top:8px">Support email: support@example.com (placeholder)</p>' +
+      '<p class="sm mut" style="margin-top:8px">Support email: ' + esc(CFG.supportEmail || 'support@example.com') + '</p>' +
       ((S.tickets || []).length ? '<p class="sm" role="status">Saved: ticket ' + esc(S.tickets[S.tickets.length - 1].id) + ' (stored on this device; the demo has no server).</p>' : '') + '</div>';
     out += '<div class="card"><h3>Rate the app</h3><div class="chips" style="margin-top:6px">' + [1, 2, 3, 4, 5].map(function (n) { return '<button class="chip" data-act="rate" data-id="' + n + '" aria-pressed="' + (S.rating === n) + '">' + n + '</button>'; }).join('') + '</div></div>';
     out += '<div class="card"><h3>Your profile</h3><p class="mut" style="margin:4px 0">' + esc(p.name) + ' · ' + esc(p.age) + ' yrs · ' + (p.conds.length ? p.conds.map(function (c) { return lab(E.CONDS, c); }).join(', ') : 'no conditions listed') + '</p>' +
       '<div class="row"><button data-act="edit">Edit profile</button><button data-act="export">Copy my data</button></div>' +
       '<div class="row" style="margin-top:10px"><button data-act="wipe">' + (ui.wipe ? 'Tap again to delete everything' : 'Delete all my data') + '</button></div></div>';
+    if (window.APP_CONFIG) out += '<p class="sm"><a href="privacy.html">Privacy</a> \u00B7 <a href="terms.html">Terms</a> \u00B7 <a href="delete-account.html">Delete account</a></p>';
     out += '<p class="sm mut">Daily Asana demo · v0.1 · poses and safety rules are placeholders pending review by a certified yoga therapist.</p>';
     return out;
   }
@@ -297,6 +301,10 @@
     var b = e.target.closest && e.target.closest('[data-act]'); if (!b) return;
     var a = b.getAttribute('data-act'), id = b.getAttribute('data-id');
     switch (a) {
+      case 'gsign': Cloud.signIn().then(function (u) {
+          ob.email = u.email; ob.name = ob.name || u.name; S.uid = u.uid;
+          return Cloud.pull().then(function (st) { if (st && st.profile) { S = st; S.uid = u.uid; save(); ob = null; location.hash = 'today'; } draw(); });
+        }).catch(function () { toast('Google sign-in failed. Try again.'); }); return;
       case 'obnext': return obNext();
       case 'obback': ob.step--; return draw();
       case 'cond': var i = ob.conds.indexOf(id); if (i >= 0) ob.conds.splice(i, 1); else ob.conds.push(id); return draw();
@@ -322,7 +330,7 @@
       case 'rate': S.rating = Number(id); save(); return draw();
       case 'edit': startOb(); return draw();
       case 'export': try { navigator.clipboard.writeText(JSON.stringify(S, null, 2)).then(function () { toast('Data copied'); }, function () { toast('Copy not allowed here'); }); } catch (x) { toast('Copy not allowed here'); } return;
-      case 'wipe': if (!ui.wipe) { ui.wipe = true; return draw(); } try { localStorage.removeItem(KEY); } catch (x) {} S = {}; mem = null; ui = {}; shortMode = false; ob = null; location.hash = ''; return draw();
+      case 'wipe': if (!ui.wipe) { ui.wipe = true; return draw(); } if (CLOUD && Cloud.user) Cloud.remove(); try { localStorage.removeItem(KEY); } catch (x) {} S = {}; mem = null; ui = {}; shortMode = false; ob = null; location.hash = ''; return draw();
     }
   });
   window.addEventListener('hashchange', function () { if (!pl) draw(); });

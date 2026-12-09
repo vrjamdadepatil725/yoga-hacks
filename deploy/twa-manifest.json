@@ -1,0 +1,17 @@
+{
+  "packageId": "com.yourcompany.dailyasana",
+  "host": "YOUR-SITE-DOMAIN",
+  "name": "Daily Asana",
+  "launcherName": "Daily Asana",
+  "display": "standalone",
+  "themeColor": "#3f5d4b",
+  "backgroundColor": "#f5efe6",
+  "startUrl": "/",
+  "iconUrl": "https://YOUR-SITE-DOMAIN/icon-512.png",
+  "maskableIconUrl": "https://YOUR-SITE-DOMAIN/icon-512.png",
+  "appVersionName": "1.0.0",
+  "appVersion": "1",
+  "enableNotifications": false,
+  "signingKey": {"path": "./android.keystore", "alias": "android"},
+  "webManifestUrl": "https://YOUR-SITE-DOMAIN/manifest.json"
+}

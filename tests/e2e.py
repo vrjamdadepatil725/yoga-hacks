@@ -52,5 +52,15 @@ with sync_playwright() as p:
     ow=ctx.new_page(); ctx.set_offline(True); ow.goto('http://localhost:8099/'); check('Yoga' in ow.inner_text('h1'),'loads offline'); ctx.set_offline(False)
     # horizontal overflow
     check(pg.evaluate("document.documentElement.scrollWidth<=window.innerWidth"),'no horizontal overflow')
+    # legal pages
+    for f in ('privacy','terms','delete-account'):
+        r=pg.goto(f'http://localhost:8099/{f}.html'); check(r.status==200,f+' page served')
+    # cloud button appears with a config
+    cx=b.new_context(viewport={'width':390,'height':844}); cp=cx.new_page()
+    cp.route('**/config.js',lambda r: r.fulfill(content_type='text/javascript',body='window.APP_CONFIG={firebase:{apiKey:"x",authDomain:"x",projectId:"x",appId:"x"},supportEmail:"help@test.com"}'))
+    cp.goto('http://localhost:8099/'); check('Continue with Google' in cp.inner_text('#app') and 'Gmail (demo' not in cp.inner_text('#app'),'google button when configured')
+    # artifact build works standalone
+    ap=b.new_context(viewport={'width':390,'height':844}).new_page(); ap.on('pageerror',lambda e: errs.append('artifact '+str(e)))
+    ap.goto('http://localhost:8099/artifact.html'); check('Yoga that fits' in ap.inner_text('h1'),'artifact build runs')
     b.close()
 print('console errors:',errs); print('FAILS:',fails); sys.exit(1 if fails or errs else 0)
