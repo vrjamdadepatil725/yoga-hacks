@@ -1,9 +1,9 @@
 import pathlib, shutil
 R = pathlib.Path(__file__).parent; S = R/'src'; D = R/'dist'
 D.mkdir(exist_ok=True)
-css = (S/'style.css').read_text(); eng = (S/'engine.js').read_text(); cloud = (S/'cloud.js').read_text(); app = (S/'app.js').read_text()
+css = (S/'style.css').read_text(); eng = (S/'engine.js').read_text(); cloud = (S/'cloud.js').read_text(); figs = (S/'figs.js').read_text(); app = (S/'app.js').read_text()
 body = '<div id="app"></div>'
-scripts = f'<script>{eng}</script>\n<script>{cloud}</script>\n<script>{app}</script>'
+scripts = f'<script>{eng}</script>\n<script>{figs}</script>\n<script>{cloud}</script>\n<script>{app}</script>'
 meta = '<meta name="theme-color" content="#3f5d4b">'
 pwa = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Daily Asana</title>{meta}<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png"><style>{css}</style></head><body>{body}<script src="config.js"></script>{scripts}

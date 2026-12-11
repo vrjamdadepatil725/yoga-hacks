@@ -30,3 +30,13 @@ Subscribe/cancel in the app are demo buttons. For Play Store billing use Google 
 - Replace the legal text placeholders and have a lawyer review `privacy.html` and `terms.html`.
 - Have a certified yoga therapist (and ideally a doctor) review the condition rules in `src/engine.js`.
 - Replace `support@example.com`.
+
+## 6. Trainer accounts (new)
+1. Publish the updated rules: Firebase console > Firestore Database > Rules > paste `firestore.rules` > Publish. (Needed for trainer profiles and videos.)
+2. A trainer signs up in the app (I am a yoga trainer) and adds videos. Their profile is hidden from students until you approve it.
+3. To approve: Firebase console > Firestore Database > Data > `instructors` > the trainer's document > Add field `approved` (type boolean) = `true`. Set it back to `false` to hide a trainer.
+4. Videos are links to YouTube, Vimeo or Google Drive (no video storage cost). Check a trainer's videos before approving.
+5. Payments to trainers, bookings and ratings are not built yet.
+
+## 7. Daily reminders
+The app asks for the user's yoga time. The "Add alarm to phone calendar" button saves a daily repeating calendar event with an alarm, which rings even when the app is closed. In-app notifications only work while the app is open. True background push needs Firebase Cloud Messaging and a small server function (not built yet), or the Android wrapper.

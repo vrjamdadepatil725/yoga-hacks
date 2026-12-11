@@ -11,5 +11,3 @@ Lightweight, offline-capable yoga web app (PWA). No frameworks, about 52 KB.
 Run: `python3 build.py && python3 -m http.server 8000 -d dist`
 
 Demo only: no real Google login, payments or backend yet.
-
-Live site: https://vrjamdadepatil725.github.io/yoga-hacks/

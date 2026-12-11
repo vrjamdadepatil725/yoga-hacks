@@ -23,9 +23,9 @@
     { id: 'energy', label: 'Energy' }
   ];
   var LEVELS = [
-    { id: 1, label: 'Basic' },
-    { id: 2, label: 'Medium' },
-    { id: 3, label: 'Advance' }
+    { id: 1, label: 'Beginner' },
+    { id: 2, label: 'Intermediate' },
+    { id: 3, label: 'Advanced' }
   ];
 
   // P(id, name, sanskrit, cat, secs, level, care[], easyId, good[], steps[])
